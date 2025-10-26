@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}GA4 Analytics 설정{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">
+        <i class="bi bi-graph-up"></i> Google Analytics 4 설정
+    </h1>
+    
+    {% if request.query_params.get('saved') %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> 설정이 저장되었습니다.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">GA4 추적 설정</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/admin/ga4/config">
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="ga4_enabled" id="ga4_enabled" value="true" {% if config.ga4_enabled %}checked{% endif %}>
+                                <label class="form-check-label" for="ga4_enabled">
+                                    <strong>GA4 추적 활성화</strong>
+                                </label>
+                            </div>
+                            <small class="form-text text-muted">
+                                체크하면 모든 페이지에 GA4 추적 코드가 자동으로 삽입됩니다.
+                            </small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="ga4_measurement_id" class="form-label">
+                                <strong>측정 ID (Measurement ID)</strong>
+                            </label>
+                            <input type="text" class="form-control" id="ga4_measurement_id" name="ga4_measurement_id" 
+                                   value="{{ config.ga4_measurement_id }}" placeholder="G-XXXXXXXXXX" required>
+                            <small class="form-text text-muted">
+                                Google Analytics 4에서 확인할 수 있는 측정 ID를 입력하세요. (예: G-ABCDEF1234)
+                            </small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="ga4_debug_mode" id="ga4_debug_mode" value="true" {% if config.ga4_debug_mode %}checked{% endif %}>
+                                <label class="form-check-label" for="ga4_debug_mode">
+                                    디버그 모드 활성화
+                                </label>
+                            </div>
+                            <small class="form-text text-muted">
+                                개발 환경에서 이벤트 디버깅에 유용합니다.
+                            </small>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 설정 저장
+                            </button>
+                            <a href="/admin/ga4/dashboard" class="btn btn-secondary">
+                                <i class="bi bi-speedometer2"></i> 대시보드 보기
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-info-circle"></i> 도움말
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6>GA4 측정 ID 확인 방법</h6>
+                    <ol class="small">
+                        <li>Google Analytics 4에 로그인</li>
+                        <li>관리 > 데이터 스트림 선택</li>
+                        <li>웹 스트림 클릭</li>
+                        <li>"측정 ID" 복사 (G-로 시작)</li>
+                    </ol>
+                    
+                    <hr>
+                    
+                    <h6>참고 링크</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2">
+                            <a href="https://analytics.google.com/" target="_blank">
+                                <i class="bi bi-box-arrow-up-right"></i> Google Analytics
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://support.google.com/analytics/answer/9304153" target="_blank">
+                                <i class="bi bi-box-arrow-up-right"></i> GA4 설정 가이드
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            {% if config.ga4_enabled and config.ga4_measurement_id %}
+            <div class="card shadow mb-4 border-success">
+                <div class="card-header bg-success text-white py-3">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="bi bi-check-circle"></i> 추적 활성화됨
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>측정 ID:</strong></p>
+                    <code class="d-block p-2 bg-light rounded mb-3">{{ config.ga4_measurement_id }}</code>
+                    
+                    <p class="small text-muted mb-0">
+                        GA4가 정상적으로 작동 중입니다.
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
